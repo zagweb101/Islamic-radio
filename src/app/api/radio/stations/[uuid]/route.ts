@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getStationByUuid, clickStation, normalizeStation } from '@/lib/radio-browser';
+import { getStationByUuid, normalizeStation } from '@/lib/radio-browser';
 import { calculateIslamicScore } from '@/lib/radio-browser/station-filter';
 
 export async function GET(

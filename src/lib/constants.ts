@@ -98,30 +98,46 @@ export const ISLAMIC_KEYWORDS = {
   ] as const,
 } as const;
 
-// التصنيفات الأساسية
+// التصنيفات الأساسية - المصدر الوحيد للحقيقة
 export const DEFAULT_CATEGORIES = [
-  { nameAr: 'القرآن الكريم', slug: 'quran', icon: 'BookOpen', sortOrder: 1 },
-  { nameAr: 'إذاعات الحرمين', slug: 'haramain', icon: 'Landmark', sortOrder: 2 },
-  { nameAr: 'تلاوات', slug: 'recitations', icon: 'Mic', sortOrder: 3 },
-  { nameAr: 'أذكار وأدعية', slug: 'adhkar', icon: 'Heart', sortOrder: 4 },
-  { nameAr: 'دروس ومحاضرات', slug: 'lectures', icon: 'GraduationCap', sortOrder: 5 },
-  { nameAr: 'الأسرة والطفل', slug: 'family', icon: 'Users', sortOrder: 6 },
-  { nameAr: 'أناشيد هادفة', slug: 'nasheed', icon: 'Music', sortOrder: 7 },
-  { nameAr: 'إذاعات السعودية', slug: 'saudi', icon: 'MapPin', sortOrder: 8 },
-  { nameAr: 'إذاعات مصر', slug: 'egypt', icon: 'MapPin', sortOrder: 9 },
-  { nameAr: 'إذاعات الخليج', slug: 'gulf', icon: 'MapPin', sortOrder: 10 },
-  { nameAr: 'إذاعات المغرب العربي', slug: 'maghreb', icon: 'MapPin', sortOrder: 11 },
-  { nameAr: 'إذاعات العالم الإسلامي', slug: 'world', icon: 'Globe', sortOrder: 12 },
+  { nameAr: 'القرآن الكريم', slug: 'quran', icon: 'BookOpen', emoji: '📖', sortOrder: 1 },
+  { nameAr: 'إذاعات الحرمين', slug: 'haramain', icon: 'Landmark', emoji: '🕋', sortOrder: 2 },
+  { nameAr: 'تلاوات', slug: 'recitations', icon: 'Mic', emoji: '🎙️', sortOrder: 3 },
+  { nameAr: 'أذكار وأدعية', slug: 'adhkar', icon: 'Heart', emoji: '🤲', sortOrder: 4 },
+  { nameAr: 'دروس ومحاضرات', slug: 'lectures', icon: 'GraduationCap', emoji: '📚', sortOrder: 5 },
+  { nameAr: 'الأسرة والطفل', slug: 'family', icon: 'Users', emoji: '👨‍👩‍👧', sortOrder: 6 },
+  { nameAr: 'أناشيد هادفة', slug: 'nasheed', icon: 'Music', emoji: '🎵', sortOrder: 7 },
+  { nameAr: 'إذاعات السعودية', slug: 'saudi', icon: 'MapPin', emoji: '🇸🇦', sortOrder: 8 },
+  { nameAr: 'إذاعات مصر', slug: 'egypt', icon: 'MapPin', emoji: '🇪🇬', sortOrder: 9 },
+  { nameAr: 'إذاعات الخليج', slug: 'gulf', icon: 'MapPin', emoji: '🌊', sortOrder: 10 },
+  { nameAr: 'إذاعات المغرب العربي', slug: 'maghreb', icon: 'MapPin', emoji: '🌍', sortOrder: 11 },
+  { nameAr: 'إذاعات العالم الإسلامي', slug: 'world', icon: 'Globe', emoji: '🌏', sortOrder: 12 },
 ] as const;
+
+// وسوم البحث لكل تصنيف
+export const CATEGORY_SEARCH_TAGS: Record<string, string> = {
+  quran: 'quran',
+  haramain: 'makkah',
+  recitations: 'recitation',
+  adhkar: 'adhkar',
+  lectures: 'islamic',
+  family: 'islamic',
+  nasheed: 'nasheed',
+  saudi: 'saudi',
+  egypt: 'egypt',
+  gulf: 'gulf',
+  maghreb: 'morocco',
+  world: 'islamic',
+} as const;
 
 // حالات المزاج
 export const MOOD_CATEGORIES = [
-  { nameAr: 'صباحك قرآن', slug: 'quran', icon: 'Sunrise' },
-  { nameAr: 'تلاوة هادئة', slug: 'recitations', icon: 'Moon' },
-  { nameAr: 'أذكار وأدعية', slug: 'adhkar', icon: 'Heart' },
-  { nameAr: 'دروس ومحاضرات', slug: 'lectures', icon: 'GraduationCap' },
-  { nameAr: 'الأسرة والطفل', slug: 'family', icon: 'Users' },
-  { nameAr: 'إذاعات الحرمين', slug: 'haramain', icon: 'Landmark' },
+  { nameAr: 'صباحك قرآن', slug: 'quran', emoji: '🌅' },
+  { nameAr: 'تلاوة هادئة', slug: 'recitations', emoji: '🌙' },
+  { nameAr: 'أذكار وأدعية', slug: 'adhkar', emoji: '🤲' },
+  { nameAr: 'دروس ومحاضرات', slug: 'lectures', emoji: '📖' },
+  { nameAr: 'الأسرة والطفل', slug: 'family', emoji: '👨‍👩‍👧' },
+  { nameAr: 'إذاعات الحرمين', slug: 'haramain', emoji: '🕋' },
 ] as const;
 
 // رسائل الحالات بالعربية

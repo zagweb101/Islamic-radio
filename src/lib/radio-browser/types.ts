@@ -3,8 +3,6 @@
 // أنواع Radio Browser
 // ====================================
 
-import type { RadioBrowserStation, RadioBrowserServer } from '@/types';
-
 // معلمات البحث المتقدم
 export interface StationSearchParams {
   name?: string;
@@ -49,17 +47,4 @@ export interface RequestOptions {
   timeout?: number;
   retries?: number;
   signal?: AbortSignal;
-}
-
-// خطأ Radio Browser
-export class RadioBrowserError extends Error {
-  constructor(
-    message: string,
-    public readonly statusCode?: number,
-    public readonly server?: string,
-    public readonly isTimeout?: boolean
-  ) {
-    super(message);
-    this.name = 'RadioBrowserError';
-  }
 }

@@ -21,10 +21,10 @@ export async function POST(
 
   try {
     const body = await request.json();
-    const validated = reportSchema.parse(body);
+    const _validated = reportSchema.parse(body);
 
     // في الإنتاج: حفظ البلاغ في قاعدة البيانات
-    console.log('Station report:', { uuid, ...validated });
+    // TODO: استبدل بـ prisma.stationReport.create() عند تفعيل قاعدة البيانات
 
     return NextResponse.json({
       success: true,

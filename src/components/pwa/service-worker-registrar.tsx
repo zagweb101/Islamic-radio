@@ -8,11 +8,11 @@ export function ServiceWorkerRegistrar() {
 
     navigator.serviceWorker
       .register('/sw.js')
-      .then((registration) => {
-        console.log('Service Worker مسجل:', registration.scope);
+      .then(() => {
+        // Service Worker تم تسجيله بنجاح
       })
-      .catch((error) => {
-        console.log('فشل تسجيل Service Worker:', error);
+      .catch(() => {
+        // فشل تسجيل Service Worker - سيتم إعادة المحاولة عند التحديث
       });
   }, []);
 

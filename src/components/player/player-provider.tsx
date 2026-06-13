@@ -4,19 +4,16 @@ import { useEffect, useRef, useCallback } from 'react';
 import { usePlayerStore } from '@/stores/player-store';
 import { AUDIO_CONFIG, PLAYER_MESSAGES } from '@/lib/constants';
 
+
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const hlsRef = useRef<unknown>(null);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  const {
-    currentStation,
-    volume,
-    isMuted,
-    playerState,
-    retryCount,
-  } = usePlayerStore();
+  const volume = usePlayerStore((s) => s.volume);
+  const isMuted = usePlayerStore((s) => s.isMuted);
+  const currentStation = usePlayerStore((s) => s.currentStation);
 
   const setPlayerState = usePlayerStore((s) => s.setPlayerState);
   const setError = usePlayerStore((s) => s.setError);
@@ -56,26 +53,34 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // بدء التشغيل - نستخدم refs لتجنب مشاكل الـ dependencies
+  const startPlaybackRef = useRef<((url: string, isHls: boolean) => Promise<void>) | null>(null);
+
   // إعادة المحاولة عند الفشل
-  const retryPlayback = useCallback(() => {
-    if (retryCount >= AUDIO_CONFIG.maxRetries) {
+  const retryPlaybackRef = useRef<(() => void) | null>(null);
+
+  retryPlaybackRef.current = () => {
+    const maxRetries = AUDIO_CONFIG.maxRetries;
+    const currentRetry = usePlayerStore.getState().retryCount;
+    if (currentRetry >= maxRetries) {
       setError(PLAYER_MESSAGES.ERROR);
       return;
     }
 
-    const delay = AUDIO_CONFIG.retryDelays[retryCount] || 10000;
+    const delay = AUDIO_CONFIG.retryDelays[currentRetry] || 10000;
     setPlayerState('RECONNECTING');
     incrementRetry();
 
+    const station = usePlayerStore.getState().currentStation;
     retryTimerRef.current = setTimeout(() => {
-      if (currentStation) {
-        startPlayback(currentStation.streamUrl, currentStation.isHls);
+      if (station) {
+        startPlaybackRef.current?.(station.streamUrl, station.isHls);
       }
     }, delay);
-  }, [retryCount, currentStation, setPlayerState, incrementRetry, setError]);
+  };
 
   // بدء التشغيل
-  const startPlayback = useCallback(async (url: string, isHls: boolean) => {
+  startPlaybackRef.current = async (url: string, isHls: boolean) => {
     const audio = audioRef.current;
     if (!audio) return;
 
@@ -120,7 +125,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
               if (data.fatal) {
                 switch (data.type) {
                   case Hls.ErrorTypes.NETWORK_ERROR:
-                    retryPlayback();
+                    retryPlaybackRef.current?.();
                     break;
                   case Hls.ErrorTypes.MEDIA_ERROR:
                     hls.recoverMediaError();
@@ -151,16 +156,16 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         setPlayerState('PAUSED');
         return;
       }
-      retryPlayback();
+      retryPlaybackRef.current?.();
     }
-  }, [cleanupHls, setPlayerState, setError, retryPlayback]);
+  };
 
   // تشغيل المحطة عند تغييرها
   useEffect(() => {
     if (!currentStation) return;
 
     resetRetry();
-    startPlayback(
+    startPlaybackRef.current?.(
       currentStation.streamUrl,
       currentStation.isHls
     );
@@ -172,7 +177,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         clearTimeout(retryTimerRef.current);
       }
     };
-  }, [currentStation?.uuid]);
+  }, [currentStation?.uuid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // أحداث Audio Element
   useEffect(() => {
@@ -194,7 +199,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       }
     };
     const onError = () => {
-      retryPlayback();
+      retryPlaybackRef.current?.();
     };
 
     audio.addEventListener('play', onPlay);
@@ -210,7 +215,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       audio.removeEventListener('pause', onPause);
       audio.removeEventListener('error', onError);
     };
-  }, [setPlayerState, retryPlayback]);
+  }, [setPlayerState]);
 
   // التحكم بالصوت
   useEffect(() => {

@@ -5,7 +5,7 @@
 
 import type { RadioBrowserStation } from '@/types';
 import type { StationSearchParams, RequestOptions } from './types';
-import { RadioBrowserError } from './types';
+import { RadioBrowserError } from './errors';
 import { RB_CONFIG, RB_ENDPOINTS } from './constants';
 import { selectServer, resetServerCache } from './server-pool';
 

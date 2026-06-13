@@ -3,7 +3,20 @@
 // أخطاء Radio Browser
 // ====================================
 
-export { RadioBrowserError } from './types';
+/**
+ * خطأ Radio Browser الأساسي
+ */
+export class RadioBrowserError extends Error {
+  constructor(
+    message: string,
+    public readonly statusCode?: number,
+    public readonly server?: string,
+    public readonly isTimeout?: boolean
+  ) {
+    super(message);
+    this.name = 'RadioBrowserError';
+  }
+}
 
 export class ServerPoolError extends Error {
   constructor(message: string) {

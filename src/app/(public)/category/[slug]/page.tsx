@@ -1,4 +1,5 @@
 import { advancedSearch, normalizeStations, filterIslamicStations } from '@/lib/radio-browser';
+import { DEFAULT_CATEGORIES, CATEGORY_SEARCH_TAGS } from '@/lib/constants';
 import { CategoryPageClient } from './client';
 import type { Station } from '@/types';
 
@@ -9,38 +10,9 @@ interface Props {
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
 
-  const categoryNames: Record<string, string> = {
-    quran: 'القرآن الكريم',
-    haramain: 'إذاعات الحرمين',
-    recitations: 'تلاوات',
-    adhkar: 'أذكار وأدعية',
-    lectures: 'دروس ومحاضرات',
-    family: 'الأسرة والطفل',
-    nasheed: 'أناشيد هادفة',
-    saudi: 'إذاعات السعودية',
-    egypt: 'إذاعات مصر',
-    gulf: 'إذاعات الخليج',
-    maghreb: 'إذاعات المغرب العربي',
-    world: 'إذاعات العالم الإسلامي',
-  };
-
-  const searchTags: Record<string, string> = {
-    quran: 'quran',
-    haramain: 'makkah',
-    recitations: 'recitation',
-    adhkar: 'adhkar',
-    lectures: 'islamic',
-    family: 'islamic',
-    nasheed: 'nasheed',
-    saudi: 'saudi',
-    egypt: 'egypt',
-    gulf: 'gulf',
-    maghreb: 'morocco',
-    world: 'islamic',
-  };
-
-  const categoryName = categoryNames[slug] || slug;
-  const searchTag = searchTags[slug] || 'islamic';
+  const category = DEFAULT_CATEGORIES.find((c) => c.slug === slug);
+  const categoryName = category?.nameAr ?? slug;
+  const searchTag = CATEGORY_SEARCH_TAGS[slug] ?? 'islamic';
 
   let stations: Station[] = [];
   try {

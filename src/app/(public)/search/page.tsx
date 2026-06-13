@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { Search, X, Clock, TrendingUp } from 'lucide-react';
 import { SEARCH_CONFIG } from '@/lib/constants';
 
@@ -13,12 +13,38 @@ const TRENDING_SEARCHES = [
   'تلاوات',
 ];
 
+const HISTORY_KEY = 'sakina-search-history';
+
+function getSearchHistory(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const stored = localStorage.getItem(HISTORY_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSearchHistory(history: string[]) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 10)));
+  } catch {
+    // تجاهل أخطاء التخزين
+  }
+}
+
 export default function SearchPage() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Array<{ uuid: string; name: string; country: string; codec?: string }>>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const abortRef = useRef<AbortController | null>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // تحميل السجل من التخزين المحلي
+  useEffect(() => {
+    setSearchHistory(getSearchHistory());
+  }, []);
 
   const handleSearch = useCallback(async (searchQuery: string) => {
     if (!searchQuery || searchQuery.length < SEARCH_CONFIG.minQueryLength) {
@@ -38,6 +64,13 @@ export default function SearchPage() {
       const data = await response.json();
       if (data.success) {
         setResults(data.data || []);
+        // حفظ في السجل
+        setSearchHistory((prev) => {
+          const filtered = prev.filter((t) => t !== searchQuery);
+          const updated = [searchQuery, ...filtered].slice(0, 10);
+          saveSearchHistory(updated);
+          return updated;
+        });
       }
     } catch {
       // تم إلغاء الطلب أو فشل
@@ -46,20 +79,15 @@ export default function SearchPage() {
     }
   }, []);
 
-  const debouncedSearch = useCallback(
-    (() => {
-      let timer: ReturnType<typeof setTimeout>;
-      return (q: string) => {
-        clearTimeout(timer);
-        timer = setTimeout(() => handleSearch(q), SEARCH_CONFIG.debounceMs);
-      };
-    })(),
-    [handleSearch]
-  );
-
   const onInputChange = (value: string) => {
     setQuery(value);
-    debouncedSearch(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => handleSearch(value), SEARCH_CONFIG.debounceMs);
+  };
+
+  const clearHistory = () => {
+    setSearchHistory([]);
+    localStorage.removeItem(HISTORY_KEY);
   };
 
   return (
@@ -95,10 +123,18 @@ export default function SearchPage() {
             {/* سجل البحث */}
             {searchHistory.length > 0 && (
               <section className="mb-8">
-                <h2 className="text-sm font-medium text-muted-foreground mb-3 flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  سجل البحث
-                </h2>
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    سجل البحث
+                  </h2>
+                  <button
+                    onClick={clearHistory}
+                    className="text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    مسح
+                  </button>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {searchHistory.map((term) => (
                     <button
@@ -147,8 +183,9 @@ export default function SearchPage() {
                   {results.length} نتيجة
                 </p>
                 {results.map((station) => (
-                  <div
+                  <a
                     key={station.uuid}
+                    href={`/station/${station.uuid}`}
                     className="flex items-center gap-3 p-3 rounded-xl bg-sakina-surface border border-border hover:border-sakina-emerald/30 transition-colors"
                   >
                     <div className="w-10 h-10 rounded-lg bg-sakina-elevated flex items-center justify-center flex-shrink-0">
@@ -161,7 +198,7 @@ export default function SearchPage() {
                         {station.codec && ` · ${station.codec}`}
                       </p>
                     </div>
-                  </div>
+                  </a>
                 ))}
               </div>
             ) : (

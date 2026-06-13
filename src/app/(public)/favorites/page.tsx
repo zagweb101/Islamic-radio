@@ -1,6 +1,6 @@
 'use client';
 
-import { Heart, Radio } from 'lucide-react';
+import { Heart } from 'lucide-react';
 
 export default function FavoritesPage() {
   return (

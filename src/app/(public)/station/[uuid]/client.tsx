@@ -2,6 +2,7 @@
 
 import type { Station } from '@/types';
 import { usePlayerStore } from '@/stores/player-store';
+import { usePlayStation } from '@/hooks/use-play-station';
 import { SakinaLogo, LiveBadge, IslamicPattern } from '@/components/layout/sakina-brand';
 import { ErrorState } from '@/components/states';
 import { cn } from '@/lib/utils';
@@ -14,7 +15,8 @@ interface StationDetailClientProps {
 }
 
 export function StationDetailClient({ station }: StationDetailClientProps) {
-  const { currentStation, isPlaying, playerState, playStation, togglePlay } = usePlayerStore();
+  const { currentStation, isPlaying, playerState } = usePlayerStore();
+  const handlePlayStation = usePlayStation();
 
   if (!station) {
     return (
@@ -34,25 +36,6 @@ export function StationDetailClient({ station }: StationDetailClientProps) {
   const isCurrent = currentStation?.uuid === station.uuid;
   const isStationPlaying = isCurrent && isPlaying;
   const isConnecting = isCurrent && (playerState === 'CONNECTING' || playerState === 'BUFFERING');
-
-  const handlePlay = () => {
-    if (isCurrent) {
-      togglePlay();
-    } else {
-      playStation({
-        uuid: station.uuid,
-        name: station.nameAr || station.name,
-        logo: station.customLogo || station.logo,
-        countryCode: station.countryCode,
-        country: station.country,
-        category: station.categoryNameAr,
-        streamUrl: station.resolvedUrl || station.streamUrl,
-        isHls: station.isHls,
-        codec: station.codec,
-        bitrate: station.bitrate,
-      });
-    }
-  };
 
   return (
     <div className="min-h-screen relative">
@@ -117,7 +100,7 @@ export function StationDetailClient({ station }: StationDetailClientProps) {
           </button>
 
           <button
-            onClick={handlePlay}
+            onClick={() => handlePlayStation(station)}
             className={cn(
               'w-16 h-16 rounded-full flex items-center justify-center transition-colors touch-manipulation',
               isStationPlaying

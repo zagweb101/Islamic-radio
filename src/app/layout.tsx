@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic, Noto_Kufi_Arabic, Inter } from "next/font/google";
+import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { PlayerProvider } from "@/components/player/player-provider";
@@ -96,18 +97,25 @@ export default function RootLayout({
       <body
         className={`${ibmPlexArabic.variable} ${notoKufiArabic.variable} ${inter.variable} font-sans antialiased bg-background text-foreground`}
       >
-        <PlayerProvider>
-          <div className="flex flex-col min-h-screen">
-            <main className="flex-1 pb-player">
-              {children}
-            </main>
-          </div>
-          <MiniPlayer />
-          <BottomNav />
-        </PlayerProvider>
-        <Toaster />
-        <InstallPrompt />
-        <ServiceWorkerRegistrar />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem={false}
+          disableTransitionOnChange
+        >
+          <PlayerProvider>
+            <div className="flex flex-col min-h-screen">
+              <main className="flex-1 pb-player">
+                {children}
+              </main>
+            </div>
+            <MiniPlayer />
+            <BottomNav />
+          </PlayerProvider>
+          <Toaster />
+          <InstallPrompt />
+          <ServiceWorkerRegistrar />
+        </ThemeProvider>
       </body>
     </html>
   );
