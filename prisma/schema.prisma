@@ -1,0 +1,239 @@
+// ====================================
+// سَكِينَة | SAKINA Radio
+// Prisma Schema
+// ====================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ====================================
+// الأدوار
+// ====================================
+
+enum Role {
+  USER
+  EDITOR
+  ADMIN
+  SUPER_ADMIN
+}
+
+// ====================================
+// حالة المحطة
+// ====================================
+
+enum StationStatus {
+  PENDING
+  APPROVED
+  FEATURED
+  HIDDEN
+  BLOCKED
+  BROKEN
+}
+
+// ====================================
+// حالة البلاغ
+// ====================================
+
+enum ReportStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+// ====================================
+// المستخدمون
+// ====================================
+
+model User {
+  id           String   @id @default(cuid())
+  name         String?
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  favorites       Favorite[]
+  listeningHistory ListeningHistory[]
+  reports         StationReport[] @relation("ReportReporter")
+  resolvedReports StationReport[] @relation("ReportResolver")
+  auditLogs       AuditLog[]
+
+  @@map("users")
+}
+
+// ====================================
+// التصنيفات
+// ====================================
+
+model Category {
+  id          String  @id @default(cuid())
+  nameAr      String
+  slug        String  @unique
+  description String?
+  icon        String?
+  image       String?
+  sortOrder   Int     @default(0)
+  isActive    Boolean @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  stations CuratedStation[]
+
+  @@map("categories")
+}
+
+// ====================================
+// المحطات المعتمدة
+// ====================================
+
+model CuratedStation {
+  id                    String        @id @default(cuid())
+  stationUuid           String        @unique
+  customNameAr          String?
+  customDescriptionAr   String?
+  customLogo            String?
+  categoryId            String?
+  status                StationStatus @default(PENDING)
+  countryCode           String?
+  language              String?
+  tags                  String?       // JSON string array
+  source                String?       // radio-browser, manual
+  isFeatured            Boolean       @default(false)
+  sortOrder             Int           @default(0)
+  lastKnownStreamUrl    String?
+  lastHealthStatus      String?       // healthy, degraded, down
+  lastSuccessfulCheckAt DateTime?
+  lastFailedCheckAt     DateTime?
+  failureCount          Int           @default(0)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  category  Category?        @relation(fields: [categoryId], references: [id])
+  favorites Favorite[]
+  history   ListeningHistory[]
+  reports   StationReport[]
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([isFeatured])
+  @@map("curated_stations")
+}
+
+// ====================================
+// المفضلة
+// ====================================
+
+model Favorite {
+  id          String   @id @default(cuid())
+  userId      String
+  stationUuid String?
+  createdAt   DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  station CuratedStation? @relation(fields: [stationUuid], references: [stationUuid], onDelete: SetNull)
+
+  @@map("favorites")
+}
+
+// ====================================
+// سجل الاستماع
+// ====================================
+
+model ListeningHistory {
+  id                 String   @id @default(cuid())
+  userId             String?
+  anonymousDeviceId  String?
+  stationUuid        String?
+  listenedAt         DateTime @default(now())
+  listenDuration     Int      @default(0) // بالثواني
+
+  user    User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  station CuratedStation?  @relation(fields: [stationUuid], references: [stationUuid], onDelete: SetNull)
+
+  @@index([userId, listenedAt])
+  @@index([anonymousDeviceId, listenedAt])
+  @@map("listening_history")
+}
+
+// ====================================
+// بلاغات المحطات
+// ====================================
+
+model StationReport {
+  id         String       @id @default(cuid())
+  userId     String?
+  stationUuid String?
+  reason     String       // broken-stream, wrong-category, inappropriate, other
+  details    String?
+  status     ReportStatus @default(OPEN)
+  resolvedBy String?
+  resolvedAt DateTime?
+  createdAt  DateTime     @default(now())
+
+  user      User?           @relation("ReportReporter", fields: [userId], references: [id], onDelete: SetNull)
+  station   CuratedStation? @relation(fields: [stationUuid], references: [stationUuid], onDelete: SetNull)
+  resolver  User?           @relation("ReportResolver", fields: [resolvedBy], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@map("station_reports")
+}
+
+// ====================================
+// البانرات
+// ====================================
+
+model Banner {
+  id        String   @id @default(cuid())
+  title     String
+  subtitle  String?
+  image     String?
+  link      String?
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("banners")
+}
+
+// ====================================
+// إعدادات التطبيق
+// ====================================
+
+model AppSetting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+
+  @@map("app_settings")
+}
+
+// ====================================
+// سجل الحركات
+// ====================================
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String?
+  oldValues  String?  // JSON
+  newValues  String?  // JSON
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

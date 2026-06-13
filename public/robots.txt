@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /settings/
+Disallow: /favorites/
+Disallow: /history/
+
+Sitemap: https://sakina.radio/sitemap.xml

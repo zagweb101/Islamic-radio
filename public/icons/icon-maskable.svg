@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- خلفية داكنة -->
+  <rect width="512" height="512" rx="96" fill="#06141D"/>
+
+  <!-- محراب إسلامي مجرد -->
+  <path d="M256 80 C256 80 180 140 180 256 C180 372 180 420 180 420 L332 420 C332 420 332 372 332 256 C332 140 256 80 256 80Z"
+        fill="none" stroke="#2DD4BF" stroke-width="3" opacity="0.3"/>
+
+  <!-- موجات صوتية -->
+  <path d="M200 256 Q228 226 256 256 Q284 286 312 256"
+        fill="none" stroke="#2DD4BF" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+  <path d="M185 256 Q220 210 256 256 Q292 302 327 256"
+        fill="none" stroke="#2DD4BF" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+  <path d="M170 256 Q212 196 256 256 Q300 316 342 256"
+        fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+
+  <!-- دائرة صوتية مركزية -->
+  <circle cx="256" cy="256" r="24" fill="#0F766E"/>
+  <circle cx="256" cy="256" r="16" fill="#2DD4BF"/>
+
+  <!-- هلال صغير -->
+  <path d="M248 232 A16 16 0 0 1 264 232 A12 12 0 0 0 248 232Z"
+        fill="#D6B35A" opacity="0.6"/>
+
+  <!-- نقطة بث -->
+  <circle cx="256" cy="256" r="6" fill="#F7FAF9"/>
+</svg>
