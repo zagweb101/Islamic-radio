@@ -1,5 +1,5 @@
 import { advancedSearch, normalizeStations, filterIslamicStations } from '@/lib/radio-browser';
-import { DEFAULT_CATEGORIES, COUNTRY_CATEGORIES, CATEGORY_SEARCH_QUERIES, CATEGORY_SEARCH_TAGS } from '@/lib/constants';
+import { DEFAULT_CATEGORIES, COUNTRY_CATEGORIES, RECITER_CATEGORIES, CATEGORY_SEARCH_QUERIES, CATEGORY_SEARCH_TAGS } from '@/lib/constants';
 import { CategoryPageClient } from './client';
 import type { Station } from '@/types';
 
@@ -10,11 +10,12 @@ interface Props {
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
 
-  // البحث عن اسم التصنيف من تصنيفات المحتوى أو البلدان
+  // البحث عن اسم التصنيف من تصنيفات المحتوى أو البلدان أو القراء
   const contentCategory = DEFAULT_CATEGORIES.find((c) => c.slug === slug);
   const countryCategory = COUNTRY_CATEGORIES.find((c) => c.slug === slug);
-  const categoryName = contentCategory?.nameAr ?? countryCategory?.nameAr ?? slug;
-  const categoryEmoji = contentCategory?.emoji ?? countryCategory?.emoji ?? '📻';
+  const reciterCategory = RECITER_CATEGORIES.find((c) => c.slug === slug);
+  const categoryName = contentCategory?.nameAr ?? countryCategory?.nameAr ?? reciterCategory?.nameAr ?? slug;
+  const categoryEmoji = contentCategory?.emoji ?? countryCategory?.emoji ?? reciterCategory?.emoji ?? '📻';
 
   let stations: Station[] = [];
 

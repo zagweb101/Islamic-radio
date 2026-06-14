@@ -9,7 +9,7 @@ import { SakinaLogo, LiveBadge, SectionHeader, IslamicPattern } from '@/componen
 import { StationCard } from '@/components/station/station-card';
 import { StationCardSkeleton, ErrorState } from '@/components/states';
 import { getGreeting } from '@/lib/utils';
-import { MOOD_CATEGORIES, COUNTRY_CATEGORIES } from '@/lib/constants';
+import { MOOD_CATEGORIES, COUNTRY_CATEGORIES, RECITER_CATEGORIES } from '@/lib/constants';
 
 export default function HomePage() {
   const { currentStation, isPlaying, playerState } = usePlayerStore();
@@ -231,6 +231,33 @@ export default function HomePage() {
           ) : (
             <ErrorState message="لم يتم العثور على محطات حاليًا. جرّب تحديث الصفحة." />
           )}
+        </section>
+
+        {/* قراء القرآن */}
+        <section className="mb-8">
+          <SectionHeader
+            title="قراء القرآن"
+            action={
+              <a href="/category/reciters" className="flex items-center gap-1 text-sm text-sakina-emerald-glow hover:underline">
+                المزيد
+                <ChevronLeft className="w-4 h-4" />
+              </a>
+            }
+          />
+          <div className="flex gap-3 overflow-x-auto scroll-snap-x pb-2 -mx-4 px-4 custom-scrollbar">
+            {RECITER_CATEGORIES.map((reciter) => (
+              <a
+                key={reciter.slug}
+                href={`/category/${reciter.slug}`}
+                className="flex flex-col items-center gap-2 min-w-[100px] p-4 rounded-xl bg-sakina-surface border border-border hover:border-sakina-gold/40 transition-colors touch-manipulation"
+              >
+                <span className="text-2xl">{reciter.emoji}</span>
+                <span className="text-[11px] text-foreground font-medium text-center leading-tight">
+                  {reciter.nameAr}
+                </span>
+              </a>
+            ))}
+          </div>
         </section>
 
         {/* محطات إسلامية عربية */}

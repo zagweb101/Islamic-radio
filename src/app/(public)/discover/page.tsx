@@ -1,7 +1,7 @@
 'use client';
 
-import { Compass, MapPin } from 'lucide-react';
-import { DEFAULT_CATEGORIES, COUNTRY_CATEGORIES } from '@/lib/constants';
+import { Compass, MapPin, MicVocal } from 'lucide-react';
+import { DEFAULT_CATEGORIES, COUNTRY_CATEGORIES, RECITER_CATEGORIES } from '@/lib/constants';
 
 export default function DiscoverPage() {
   return (
@@ -34,6 +34,28 @@ export default function DiscoverPage() {
                 <span className="text-3xl">{cat.emoji}</span>
                 <span className="text-sm font-medium text-foreground text-center">
                   {cat.nameAr}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* قراء القرآن */}
+        <section className="mb-8">
+          <h2 className="text-base font-heading font-bold text-foreground mb-4 flex items-center gap-2">
+            <MicVocal className="w-4 h-4 text-sakina-emerald-glow" />
+            قراء القرآن
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {RECITER_CATEGORIES.map((reciter) => (
+              <a
+                key={reciter.slug}
+                href={`/category/${reciter.slug}`}
+                className="flex flex-col items-center gap-2 p-4 rounded-xl bg-sakina-surface border border-border hover:border-sakina-gold/40 transition-all touch-manipulation"
+              >
+                <span className="text-2xl">{reciter.emoji}</span>
+                <span className="text-xs font-medium text-foreground text-center leading-tight">
+                  {reciter.nameAr}
                 </span>
               </a>
             ))}
