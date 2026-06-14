@@ -45,15 +45,58 @@ export function calculateIslamicScore(station: Station): number {
 }
 
 /**
- * فلترة المحطات الداخلية لإظهار الإسلامية فقط مع الدرجة
+ * فلترة المحطات الداخلية بإستراتيجية طبقية:
+ * - أولاً: محطات بدرجة إسلامية عالية (score >= 3)
+ * - ثانياً: لو النتائج قليلة، نخفف الشرط
  */
-export function filterIslamicStations(stations: Station[]): Station[] {
-  return stations
+export function filterIslamicStations(stations: Station[], minScore = 3): Station[] {
+  const scored = stations
+    .map((station) => ({
+      ...station,
+      islamicScore: calculateIslamicScore(station),
+    }))
+    .filter((station) => station.islamicScore >= minScore)
+    .sort((a, b) => b.islamicScore - a.islamicScore);
+
+  // لو النتائج كافية، أرجعها
+  if (scored.length >= 5) return scored;
+
+  // لو النتائج قليلة، خفف الشرط
+  const relaxed = stations
     .map((station) => ({
       ...station,
       islamicScore: calculateIslamicScore(station),
     }))
     .filter((station) => station.islamicScore > 0)
+    .sort((a, b) => b.islamicScore - a.islamicScore);
+
+  return relaxed;
+}
+
+/**
+ * فلترة متساهلة: تمرير كل المحطات مع حساب الدرجة فقط
+ * تستخدم كـ fallback عند عدم وجود نتائج كافية
+ */
+export function softFilterIslamicStations(stations: Station[]): Station[] {
+  return stations
+    .map((station) => ({
+      ...station,
+      islamicScore: calculateIslamicScore(station),
+    }))
+    .filter((station) => {
+      // استبعد فقط المحطات ذات المحتوى المخالف الصريح
+      const allText = [
+        station.name,
+        station.country,
+        station.language,
+        ...station.tags,
+      ].join(' ').toLowerCase();
+
+      for (const blocked of ISLAMIC_KEYWORDS.blocked) {
+        if (allText.includes(blocked.toLowerCase())) return false;
+      }
+      return true;
+    })
     .sort((a, b) => b.islamicScore - a.islamicScore);
 }
 
