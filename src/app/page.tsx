@@ -9,7 +9,7 @@ import { SakinaLogo, LiveBadge, SectionHeader, IslamicPattern } from '@/componen
 import { StationCard } from '@/components/station/station-card';
 import { StationCardSkeleton, ErrorState } from '@/components/states';
 import { getGreeting } from '@/lib/utils';
-import { MOOD_CATEGORIES } from '@/lib/constants';
+import { MOOD_CATEGORIES, COUNTRY_CATEGORIES } from '@/lib/constants';
 
 export default function HomePage() {
   const { currentStation, isPlaying, playerState } = usePlayerStore();
@@ -19,6 +19,7 @@ export default function HomePage() {
   const [featuredStations, setFeaturedStations] = useState<Station[]>([]);
   const [popularStations, setPopularStations] = useState<Station[]>([]);
   const [quranStations, setQuranStations] = useState<Station[]>([]);
+  const [islamicArabicStations, setIslamicArabicStations] = useState<Station[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,6 +47,7 @@ export default function HomePage() {
         setFeaturedStations(data.data.featured || []);
         setPopularStations(data.data.popular || []);
         setQuranStations(data.data.quran || []);
+        setIslamicArabicStations(data.data.islamicArabic || []);
       }
     } catch {
       setError('فشل تحميل البيانات');
@@ -57,11 +59,6 @@ export default function HomePage() {
   useEffect(() => {
     fetchHomeData();
   }, [fetchHomeData]);
-
-  const displayFeatured = featuredStations.length > 0 ? featuredStations : [];
-  const displayPopular = popularStations.length > 0 ? popularStations : [];
-  const displayQuran = quranStations.length > 0 ? quranStations : [];
-  const displayStations = [...displayQuran, ...displayPopular];
 
   return (
     <div className="min-h-screen relative">
@@ -91,9 +88,9 @@ export default function HomePage() {
         </section>
 
         {/* محطة مميزة */}
-        {displayFeatured.length > 0 && (
+        {featuredStations.length > 0 && (
           <section className="mb-8">
-            {displayFeatured.slice(0, 1).map((station) => (
+            {featuredStations.slice(0, 1).map((station) => (
               <div
                 key={station.uuid}
                 className="relative rounded-2xl overflow-hidden bg-gradient-to-l from-sakina-emerald/20 via-sakina-elevated to-sakina-surface p-6 border border-sakina-emerald/20"
@@ -219,9 +216,9 @@ export default function HomePage() {
             </div>
           ) : error ? (
             <ErrorState message={error} />
-          ) : displayStations.length > 0 ? (
+          ) : quranStations.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {displayStations.map((station) => (
+              {quranStations.map((station) => (
                 <StationCard
                   key={station.uuid}
                   station={station}
@@ -234,6 +231,77 @@ export default function HomePage() {
           ) : (
             <ErrorState message="لم يتم العثور على محطات حاليًا. جرّب تحديث الصفحة." />
           )}
+        </section>
+
+        {/* محطات إسلامية عربية */}
+        {!isLoading && islamicArabicStations.length > 0 && (
+          <section className="mb-8">
+            <SectionHeader
+              title="محطات إسلامية عربية"
+              action={
+                <a href="/discover" className="flex items-center gap-1 text-sm text-sakina-emerald-glow hover:underline">
+                  المزيد
+                  <ChevronLeft className="w-4 h-4" />
+                </a>
+              }
+            />
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {islamicArabicStations.map((station) => (
+                <StationCard
+                  key={station.uuid}
+                  station={station}
+                  isPlaying={currentStation?.uuid === station.uuid && isPlaying}
+                  isCurrent={currentStation?.uuid === station.uuid}
+                  onPlay={() => handlePlayStation(station)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* الأكثر استماعاً */}
+        {!isLoading && popularStations.length > 0 && (
+          <section className="mb-8">
+            <SectionHeader title="الأكثر استماعاً" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {popularStations.map((station) => (
+                <StationCard
+                  key={station.uuid}
+                  station={station}
+                  isPlaying={currentStation?.uuid === station.uuid && isPlaying}
+                  isCurrent={currentStation?.uuid === station.uuid}
+                  onPlay={() => handlePlayStation(station)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* تصفح بالبلد */}
+        <section className="mb-8">
+          <SectionHeader
+            title="تصفح بالبلد"
+            action={
+              <a href="/discover" className="flex items-center gap-1 text-sm text-sakina-emerald-glow hover:underline">
+                الكل
+                <ChevronLeft className="w-4 h-4" />
+              </a>
+            }
+          />
+          <div className="flex gap-3 overflow-x-auto scroll-snap-x pb-2 -mx-4 px-4 custom-scrollbar">
+            {COUNTRY_CATEGORIES.slice(0, 12).map((country) => (
+              <a
+                key={country.slug}
+                href={`/category/${country.slug}`}
+                className="flex flex-col items-center gap-2 min-w-[80px] p-3 rounded-xl bg-sakina-surface border border-border hover:border-sakina-emerald/30 transition-colors touch-manipulation"
+              >
+                <span className="text-2xl">{country.emoji}</span>
+                <span className="text-[11px] text-foreground font-medium text-center leading-tight">
+                  {country.nameAr}
+                </span>
+              </a>
+            ))}
+          </div>
         </section>
 
         {/* رسالة ترحيبية */}

@@ -3,6 +3,8 @@
 // ثوابت التطبيق
 // ====================================
 
+import type { StationSearchParams } from '@/lib/radio-browser/types';
+
 // هوية التطبيق
 export const APP_NAME = 'سكينة';
 export const APP_NAME_EN = 'SAKINA Radio';
@@ -98,7 +100,7 @@ export const ISLAMIC_KEYWORDS = {
   ] as const,
 } as const;
 
-// التصنيفات الأساسية - المصدر الوحيد للحقيقة
+// التصنيفات الأساسية - المحتوى
 export const DEFAULT_CATEGORIES = [
   { nameAr: 'القرآن الكريم', slug: 'quran', icon: 'BookOpen', emoji: '📖', sortOrder: 1 },
   { nameAr: 'إذاعات الحرمين', slug: 'haramain', icon: 'Landmark', emoji: '🕋', sortOrder: 2 },
@@ -107,14 +109,175 @@ export const DEFAULT_CATEGORIES = [
   { nameAr: 'دروس ومحاضرات', slug: 'lectures', icon: 'GraduationCap', emoji: '📚', sortOrder: 5 },
   { nameAr: 'الأسرة والطفل', slug: 'family', icon: 'Users', emoji: '👨‍👩‍👧', sortOrder: 6 },
   { nameAr: 'أناشيد هادفة', slug: 'nasheed', icon: 'Music', emoji: '🎵', sortOrder: 7 },
-  { nameAr: 'إذاعات السعودية', slug: 'saudi', icon: 'MapPin', emoji: '🇸🇦', sortOrder: 8 },
-  { nameAr: 'إذاعات مصر', slug: 'egypt', icon: 'MapPin', emoji: '🇪🇬', sortOrder: 9 },
-  { nameAr: 'إذاعات الخليج', slug: 'gulf', icon: 'MapPin', emoji: '🌊', sortOrder: 10 },
-  { nameAr: 'إذاعات المغرب العربي', slug: 'maghreb', icon: 'MapPin', emoji: '🌍', sortOrder: 11 },
-  { nameAr: 'إذاعات العالم الإسلامي', slug: 'world', icon: 'Globe', emoji: '🌏', sortOrder: 12 },
 ] as const;
 
-// وسوم البحث لكل تصنيف
+// تصنيفات البلدان
+export const COUNTRY_CATEGORIES = [
+  { nameAr: 'السعودية', slug: 'saudi', code: 'SA', emoji: '🇸🇦' },
+  { nameAr: 'مصر', slug: 'egypt', code: 'EG', emoji: '🇪🇬' },
+  { nameAr: 'الإمارات', slug: 'uae', code: 'AE', emoji: '🇦🇪' },
+  { nameAr: 'الكويت', slug: 'kuwait', code: 'KW', emoji: '🇰🇼' },
+  { nameAr: 'قطر', slug: 'qatar', code: 'QA', emoji: '🇶🇦' },
+  { nameAr: 'البحرين', slug: 'bahrain', code: 'BH', emoji: '🇧🇭' },
+  { nameAr: 'عُمان', slug: 'oman', code: 'OM', emoji: '🇴🇲' },
+  { nameAr: 'الأردن', slug: 'jordan', code: 'JO', emoji: '🇯🇴' },
+  { nameAr: 'فلسطين', slug: 'palestine', code: 'PS', emoji: '🇵🇸' },
+  { nameAr: 'العراق', slug: 'iraq', code: 'IQ', emoji: '🇮🇶' },
+  { nameAr: 'سوريا', slug: 'syria', code: 'SY', emoji: '🇸🇾' },
+  { nameAr: 'لبنان', slug: 'lebanon', code: 'LB', emoji: '🇱🇧' },
+  { nameAr: 'المغرب', slug: 'morocco', code: 'MA', emoji: '🇲🇦' },
+  { nameAr: 'الجزائر', slug: 'algeria', code: 'DZ', emoji: '🇩🇿' },
+  { nameAr: 'تونس', slug: 'tunisia', code: 'TN', emoji: '🇹🇳' },
+  { nameAr: 'ليبيا', slug: 'libya', code: 'LY', emoji: '🇱🇾' },
+  { nameAr: 'السودان', slug: 'sudan', code: 'SD', emoji: '🇸🇩' },
+  { nameAr: 'اليمن', slug: 'yemen', code: 'YE', emoji: '🇾🇪' },
+  { nameAr: 'ماليزيا', slug: 'malaysia', code: 'MY', emoji: '🇲🇾' },
+  { nameAr: 'إندونيسيا', slug: 'indonesia', code: 'ID', emoji: '🇮🇩' },
+  { nameAr: 'تركيا', slug: 'turkey', code: 'TR', emoji: '🇹🇷' },
+  { nameAr: 'باكستان', slug: 'pakistan', code: 'PK', emoji: '🇵🇰' },
+  { nameAr: 'نيجيريا', slug: 'nigeria', code: 'NG', emoji: '🇳🇬' },
+  { nameAr: 'السنغال', slug: 'senegal', code: 'SN', emoji: '🇸🇳' },
+] as const;
+
+// استعلامات البحث لكل تصنيف - دعم بحث متعدد لنتائج أفضل
+
+export const CATEGORY_SEARCH_QUERIES: Record<string, StationSearchParams[]> = {
+  quran: [
+    { tag: 'quran', hidebroken: true, limit: 40, order: 'clickcount', reverse: true },
+    { name: 'quran', hidebroken: true, limit: 40, order: 'clickcount', reverse: true },
+    { tag: 'قرآن', hidebroken: true, limit: 30, order: 'clickcount', reverse: true },
+  ],
+  haramain: [
+    { tag: 'makkah', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { tag: 'medina', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { name: 'haramain', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { name: 'makkah', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  recitations: [
+    { tag: 'recitation', hidebroken: true, limit: 30, order: 'clickcount', reverse: true },
+    { name: 'recitation', hidebroken: true, limit: 30, order: 'clickcount', reverse: true },
+    { tag: 'tilawa', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  adhkar: [
+    { tag: 'adhkar', hidebroken: true, limit: 30, order: 'clickcount', reverse: true },
+    { name: 'dua', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { tag: 'dua', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  lectures: [
+    { tag: 'islamic', language: 'arabic', hidebroken: true, limit: 30, order: 'clickcount', reverse: true },
+    { name: 'islamic lecture', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  family: [
+    { tag: 'islamic', name: 'family', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { tag: 'islam', name: 'child', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  nasheed: [
+    { tag: 'nasheed', hidebroken: true, limit: 30, order: 'clickcount', reverse: true },
+    { name: 'anasheed', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { tag: 'islamic nasheed', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  // تصنيفات البلدان - البحث بكود الدولة + وسم إسلامي
+  saudi: [
+    { countrycode: 'SA', tag: 'islam', hidebroken: true, limit: 30, order: 'clickcount', reverse: true },
+    { countrycode: 'SA', tag: 'quran', hidebroken: true, limit: 30, order: 'clickcount', reverse: true },
+    { countrycode: 'SA', tag: 'islamic', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  egypt: [
+    { countrycode: 'EG', tag: 'islam', hidebroken: true, limit: 30, order: 'clickcount', reverse: true },
+    { countrycode: 'EG', tag: 'quran', hidebroken: true, limit: 30, order: 'clickcount', reverse: true },
+    { countrycode: 'EG', tag: 'islamic', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  uae: [
+    { countrycode: 'AE', tag: 'islam', hidebroken: true, limit: 30, order: 'clickcount', reverse: true },
+    { countrycode: 'AE', tag: 'quran', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  kuwait: [
+    { countrycode: 'KW', tag: 'islam', hidebroken: true, limit: 25, order: 'clickcount', reverse: true },
+    { countrycode: 'KW', tag: 'quran', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  qatar: [
+    { countrycode: 'QA', tag: 'islam', hidebroken: true, limit: 25, order: 'clickcount', reverse: true },
+    { countrycode: 'QA', tag: 'quran', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  bahrain: [
+    { countrycode: 'BH', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  { countrycode: 'BH', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  oman: [
+    { countrycode: 'OM', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'OM', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  jordan: [
+    { countrycode: 'JO', tag: 'islam', hidebroken: true, limit: 25, order: 'clickcount', reverse: true },
+    { countrycode: 'JO', tag: 'quran', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  palestine: [
+    { countrycode: 'PS', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'PS', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  iraq: [
+    { countrycode: 'IQ', tag: 'islam', hidebroken: true, limit: 25, order: 'clickcount', reverse: true },
+    { countrycode: 'IQ', tag: 'quran', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  syria: [
+    { countrycode: 'SY', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'SY', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  lebanon: [
+    { countrycode: 'LB', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'LB', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  morocco: [
+    { countrycode: 'MA', tag: 'islam', hidebroken: true, limit: 25, order: 'clickcount', reverse: true },
+    { countrycode: 'MA', tag: 'quran', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  algeria: [
+    { countrycode: 'DZ', tag: 'islam', hidebroken: true, limit: 25, order: 'clickcount', reverse: true },
+    { countrycode: 'DZ', tag: 'quran', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+  ],
+  tunisia: [
+    { countrycode: 'TN', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'TN', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  libya: [
+    { countrycode: 'LY', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'LY', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  sudan: [
+    { countrycode: 'SD', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'SD', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  yemen: [
+    { countrycode: 'YE', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'YE', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  malaysia: [
+    { countrycode: 'MY', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'MY', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  indonesia: [
+    { countrycode: 'ID', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'ID', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  turkey: [
+    { countrycode: 'TR', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'TR', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  pakistan: [
+    { countrycode: 'PK', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'PK', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  nigeria: [
+    { countrycode: 'NG', tag: 'islam', hidebroken: true, limit: 20, order: 'clickcount', reverse: true },
+    { countrycode: 'NG', tag: 'quran', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+  ],
+  senegal: [
+    { countrycode: 'SN', tag: 'islam', hidebroken: true, limit: 15, order: 'clickcount', reverse: true },
+    { countrycode: 'SN', tag: 'quran', hidebroken: true, limit: 10, order: 'clickcount', reverse: true },
+  ],
+};
+
+// وسوم البحث لكل تصنيف (للتوافق مع الكود القديم)
 export const CATEGORY_SEARCH_TAGS: Record<string, string> = {
   quran: 'quran',
   haramain: 'makkah',
@@ -123,21 +286,40 @@ export const CATEGORY_SEARCH_TAGS: Record<string, string> = {
   lectures: 'islamic',
   family: 'islamic',
   nasheed: 'nasheed',
-  saudi: 'saudi',
-  egypt: 'egypt',
-  gulf: 'gulf',
-  maghreb: 'morocco',
-  world: 'islamic',
+  saudi: 'islam',
+  egypt: 'islam',
+  uae: 'islam',
+  kuwait: 'islam',
+  qatar: 'islam',
+  bahrain: 'islam',
+  oman: 'islam',
+  jordan: 'islam',
+  palestine: 'islam',
+  iraq: 'islam',
+  syria: 'islam',
+  lebanon: 'islam',
+  morocco: 'islam',
+  algeria: 'islam',
+  tunisia: 'islam',
+  libya: 'islam',
+  sudan: 'islam',
+  yemen: 'islam',
+  malaysia: 'islam',
+  indonesia: 'islam',
+  turkey: 'islam',
+  pakistan: 'islam',
+  nigeria: 'islam',
+  senegal: 'islam',
 } as const;
 
 // حالات المزاج
 export const MOOD_CATEGORIES = [
   { nameAr: 'صباحك قرآن', slug: 'quran', emoji: '🌅' },
+  { nameAr: 'إذاعات الحرمين', slug: 'haramain', emoji: '🕋' },
   { nameAr: 'تلاوة هادئة', slug: 'recitations', emoji: '🌙' },
   { nameAr: 'أذكار وأدعية', slug: 'adhkar', emoji: '🤲' },
   { nameAr: 'دروس ومحاضرات', slug: 'lectures', emoji: '📖' },
-  { nameAr: 'الأسرة والطفل', slug: 'family', emoji: '👨‍👩‍👧' },
-  { nameAr: 'إذاعات الحرمين', slug: 'haramain', emoji: '🕋' },
+  { nameAr: 'أناشيد هادفة', slug: 'nasheed', emoji: '🎵' },
 ] as const;
 
 // رسائل الحالات بالعربية

@@ -8,18 +8,16 @@ import { IslamicPattern } from '@/components/layout/sakina-brand';
 import { EmptyState } from '@/components/states';
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
-import { DEFAULT_CATEGORIES } from '@/lib/constants';
 
 interface CategoryPageClientProps {
   categoryName: string;
-  slug: string;
+  categoryEmoji: string;
   initialStations: Station[];
 }
 
-export function CategoryPageClient({ categoryName, slug, initialStations }: CategoryPageClientProps) {
+export function CategoryPageClient({ categoryName, categoryEmoji, initialStations }: CategoryPageClientProps) {
   const { currentStation, isPlaying } = usePlayerStore();
   const handlePlayStation = usePlayStation();
-  const category = DEFAULT_CATEGORIES.find((c) => c.slug === slug);
 
   return (
     <div className="min-h-screen relative">
@@ -30,7 +28,7 @@ export function CategoryPageClient({ categoryName, slug, initialStations }: Cate
           <Link href="/discover" className="w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground touch-manipulation">
             <ChevronLeft className="w-5 h-5" />
           </Link>
-          <span className="text-2xl">{category?.emoji ?? '📻'}</span>
+          <span className="text-2xl">{categoryEmoji}</span>
           <h1 className="text-lg font-heading font-bold">{categoryName}</h1>
         </div>
       </header>

@@ -1,7 +1,7 @@
 'use client';
 
-import { Compass } from 'lucide-react';
-import { DEFAULT_CATEGORIES } from '@/lib/constants';
+import { Compass, MapPin } from 'lucide-react';
+import { DEFAULT_CATEGORIES, COUNTRY_CATEGORIES } from '@/lib/constants';
 
 export default function DiscoverPage() {
   return (
@@ -18,20 +18,49 @@ export default function DiscoverPage() {
           استكشف التصنيفات واعثر على محطات تناسب ذوقك
         </p>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-          {DEFAULT_CATEGORIES.map((cat) => (
-            <a
-              key={cat.slug}
-              href={`/category/${cat.slug}`}
-              className="flex flex-col items-center gap-2 p-5 rounded-xl bg-sakina-surface border border-border hover:border-sakina-emerald/30 transition-all touch-manipulation"
-            >
-              <span className="text-3xl">{cat.emoji}</span>
-              <span className="text-sm font-medium text-foreground text-center">
-                {cat.nameAr}
-              </span>
-            </a>
-          ))}
-        </div>
+        {/* تصنيفات المحتوى */}
+        <section className="mb-8">
+          <h2 className="text-base font-heading font-bold text-foreground mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-sakina-emerald-glow rounded-full" />
+            تصنيفات المحتوى
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {DEFAULT_CATEGORIES.map((cat) => (
+              <a
+                key={cat.slug}
+                href={`/category/${cat.slug}`}
+                className="flex flex-col items-center gap-2 p-5 rounded-xl bg-sakina-surface border border-border hover:border-sakina-emerald/30 transition-all touch-manipulation"
+              >
+                <span className="text-3xl">{cat.emoji}</span>
+                <span className="text-sm font-medium text-foreground text-center">
+                  {cat.nameAr}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* تصفح بالبلد */}
+        <section className="mb-8">
+          <h2 className="text-base font-heading font-bold text-foreground mb-4 flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-sakina-emerald-glow" />
+            تصفح بالبلد
+          </h2>
+          <div className="flex gap-3 overflow-x-auto scroll-snap-x pb-2 -mx-4 px-4 custom-scrollbar">
+            {COUNTRY_CATEGORIES.map((country) => (
+              <a
+                key={country.slug}
+                href={`/category/${country.slug}`}
+                className="flex flex-col items-center gap-2 min-w-[85px] p-4 rounded-xl bg-sakina-surface border border-border hover:border-sakina-emerald/30 transition-all touch-manipulation"
+              >
+                <span className="text-2xl">{country.emoji}</span>
+                <span className="text-xs font-medium text-foreground text-center leading-tight">
+                  {country.nameAr}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );
